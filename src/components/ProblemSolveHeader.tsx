@@ -42,7 +42,10 @@ const ProblemSolveHeader: React.FC<Props> = ({ title, problemId }) => {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-gray-200 bg-[#F9F9F9]">
+    <header
+      className="fixed top-0 left-0 right-0 z-50 border-b border-gray-200 bg-[#F9F9F9]"
+      aria-label={title ? `题目：${title}` : undefined}
+    >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between h-14">
         {/* Left: back + breadcrumb */}
         <div className="flex items-center gap-3">
@@ -61,6 +64,8 @@ const ProblemSolveHeader: React.FC<Props> = ({ title, problemId }) => {
           >
             题库
           </button>
+          {/* 使用传入标题（非视觉变更，仅用于辅助属性） */}
+          {title && <span className="sr-only">{title}</span>}
           {/* 左右切换按钮 */}
           <div className="flex items-center ml-2">
             <button

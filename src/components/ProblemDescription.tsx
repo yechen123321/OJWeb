@@ -1,9 +1,9 @@
 import React from "react";
-import { Card, Typography, Tag, Divider } from "antd";
+import { Card, Typography, Tag } from "antd";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
-import 'highlight.js/styles/github.css';
+import "highlight.js/styles/github.css";
 
 interface Meta {
   acceptance?: number;
@@ -12,12 +12,7 @@ interface Meta {
   tags?: string[];
 }
 
-interface Example {
-  title: string;
-  input: string;
-  output: string;
-  explanation?: string;
-}
+// 移除未使用的 Example 接口
 
 interface Props {
   title: string;
@@ -32,24 +27,15 @@ const formatSubmissions = (n?: number) => {
   return String(n);
 };
 
-const SectionTitle: React.FC<{ text: string }> = ({ text }) => (
-  <Typography.Title level={5} style={{ marginTop: 0 }}>
-    {text}
-  </Typography.Title>
-);
+// 已移除未使用的辅助组件与 Divider 导入，保持文件整洁
 
-const MonoBlock: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <pre className="bg-gray-50 rounded border border-gray-200 px-3 py-2 text-[13px] overflow-x-auto">
-    {children}
-  </pre>
-);
-
-const ProblemDescription: React.FC<Props> = ({
-  title,
-  meta,
-  markdown,
-}) => {
-  const difficultyColor = meta?.difficulty === "简单" ? "green" : meta?.difficulty === "中等" ? "orange" : "red";
+const ProblemDescription: React.FC<Props> = ({ title, meta, markdown }) => {
+  const difficultyColor =
+    meta?.difficulty === "简单"
+      ? "green"
+      : meta?.difficulty === "中等"
+      ? "orange"
+      : "red";
 
   return (
     <div className="select-text">
@@ -66,12 +52,18 @@ const ProblemDescription: React.FC<Props> = ({
         <div className="hidden sm:flex items-center gap-4 text-sm text-gray-600">
           {typeof meta?.acceptance === "number" && (
             <span>
-              通过率 <Typography.Text strong>{meta.acceptance!.toFixed(1)}%</Typography.Text>
+              通过率{" "}
+              <Typography.Text strong>
+                {meta.acceptance!.toFixed(1)}%
+              </Typography.Text>
             </span>
           )}
           {typeof meta?.submissions === "number" && (
             <span>
-              提交数 <Typography.Text strong>{formatSubmissions(meta.submissions)}</Typography.Text>
+              提交数{" "}
+              <Typography.Text strong>
+                {formatSubmissions(meta.submissions)}
+              </Typography.Text>
             </span>
           )}
         </div>
@@ -80,19 +72,22 @@ const ProblemDescription: React.FC<Props> = ({
       {meta?.tags && meta.tags.length > 0 && (
         <div className="mt-1 mb-2 flex flex-wrap gap-2">
           {meta.tags.map((t) => (
-            <Tag key={t} className="m-0">{t}</Tag>
+            <Tag key={t} className="m-0">
+              {t}
+            </Tag>
           ))}
         </div>
       )}
 
       <Card className="rounded-md">
         <div className="prose max-w-none select-none">
-          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeHighlight]}
+          >
             {markdown}
           </ReactMarkdown>
         </div>
-
-        
       </Card>
     </div>
   );

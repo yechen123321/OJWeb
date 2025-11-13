@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import ProblemSolveHeader from "../components/ProblemSolveHeader";
-import { Card, Typography, Tag, Button, Tabs } from "antd";
+import { Card, Tabs } from "antd";
 import { useLocation, useParams } from "react-router-dom";
 import ProblemDescription from "../components/ProblemDescription";
 import EditorPanel from "../components/EditorPanel";

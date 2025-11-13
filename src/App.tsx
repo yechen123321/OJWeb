@@ -1,15 +1,14 @@
-import './App.css'
-import { Routes, Route } from 'react-router-dom'
-import Home from './pages/Home'
-import Charts from './pages/Charts'
-import TablePage from './pages/TablePage'
-import ProblemBank from './pages/ProblemBank'
-import ProblemSolve from './pages/ProblemSolve'
-import WeeklyTests from './pages/WeeklyTests'
-import WeeklyTestSignup from './pages/WeeklyTestSignup'
+import "./App.css";
+import { Routes, Route } from "react-router-dom";
+import Home from "./pages/Home";
+import Charts from "./pages/Charts";
+import TablePage from "./pages/TablePage";
+import ProblemBank from "./pages/ProblemBank";
+import ProblemSolve from "./pages/ProblemSolve";
+import WeeklyTests from "./pages/WeeklyTests";
+import WeeklyTestSignup from "./pages/WeeklyTestSignup";
 
 function App() {
-
   return (
     <div className="App">
       <Routes>
@@ -22,7 +21,7 @@ function App() {
         <Route path="/weekly-tests/:id/signup" element={<WeeklyTestSignup />} />
       </Routes>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

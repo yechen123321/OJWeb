@@ -183,7 +183,7 @@ const WeeklyTests: React.FC = () => {
                         shape="round"
                         onClick={() =>
                           navigate(`/weekly-tests/${item.id}/signup`, {
-                            state: item,
+                            state: { ...item, allowAnytime: true },
                           })
                         }
                       >
@@ -191,16 +191,13 @@ const WeeklyTests: React.FC = () => {
                       </Button>,
                     ]}
                   >
-                    <div className="flex w-full items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <Tag color="purple">{item.course}</Tag>
-                        <span className="font-medium text-gray-800">
-                          {item.title}
-                        </span>
-                      </div>
-                      <div className="text-gray-500 text-sm">
-                        {durationLabel(item.durationMinutes)}
-                      </div>
+                    <div className="flex w-full items-center">
+                      <Tag color="purple" className="mr-3">
+                        {item.course}
+                      </Tag>
+                      <span className="font-medium text-gray-800">
+                        {item.title}
+                      </span>
                     </div>
                   </List.Item>
                 )}

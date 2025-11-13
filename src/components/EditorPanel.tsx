@@ -36,10 +36,13 @@ const languageOptions = [
   { label: "C++", value: "cpp" },
 ];
 
-const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", theme = "vs-dark" }) => {
+const EditorPanel: React.FC<Props> = ({
+  initialCode,
+  language = "typescript",
+  theme = "vs-dark",
+}) => {
   const [lang, setLang] = useState<string>(language);
   const [code, setCode] = useState<string>(initialCode ?? defaultCode);
-  const [outputs, setOutputs] = useState<string[]>([]);
   const [outputHeight, setOutputHeight] = useState<number>(164);
   const [dragging, setDragging] = useState<boolean>(false);
   const splitterHeight = 6;
@@ -49,8 +52,24 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
     passed: null,
     timeMs: null,
     cases: [
-      { name: "Case 1", input: "", output: "", timeMs: null, passed: null, expected: "", error: null },
-      { name: "Case 2", input: "", output: "", timeMs: null, passed: null, expected: "", error: null },
+      {
+        name: "Case 1",
+        input: "",
+        output: "",
+        timeMs: null,
+        passed: null,
+        expected: "",
+        error: null,
+      },
+      {
+        name: "Case 2",
+        input: "",
+        output: "",
+        timeMs: null,
+        passed: null,
+        expected: "",
+        error: null,
+      },
     ],
   });
   const [activeCaseKey, setActiveCaseKey] = useState<string>("Case 1");
@@ -70,7 +89,10 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
       const minEditor = 80;
       const minOutput = 100;
       let editorH = e.clientY - rect.top;
-      editorH = Math.max(minEditor, Math.min(rect.height - splitterHeight - minOutput, editorH));
+      editorH = Math.max(
+        minEditor,
+        Math.min(rect.height - splitterHeight - minOutput, editorH)
+      );
       const newOutput = rect.height - editorH - splitterHeight;
       setOutputHeight(newOutput);
     };
@@ -91,11 +113,16 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
   };
 
   const clearOutput = () => {
-    setOutputs([]);
     setResult((prev) => ({
       passed: null,
       timeMs: null,
-      cases: prev.cases.map((c) => ({ ...c, output: "", timeMs: null, passed: null, error: null })),
+      cases: prev.cases.map((c) => ({
+        ...c,
+        output: "",
+        timeMs: null,
+        passed: null,
+        error: null,
+      })),
     }));
   };
 
@@ -103,16 +130,12 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
   const updateActiveCaseInput = (value: string) => {
     setResult((prev) => ({
       ...prev,
-      cases: prev.cases.map((c) => (c.name === activeCaseKey ? { ...c, input: value } : c)),
+      cases: prev.cases.map((c) =>
+        c.name === activeCaseKey ? { ...c, input: value } : c
+      ),
     }));
   };
-  // 新增：更新当前用例的期望输出
-  const updateActiveCaseExpected = (value: string) => {
-    setResult((prev) => ({
-      ...prev,
-      cases: prev.cases.map((c) => (c.name === activeCaseKey ? { ...c, expected: value } : c)),
-    }));
-  };
+  // 移除未使用的更新期望输出函数，保持代码整洁
 
   // Tabs 可编辑卡片：新增/删除用例
   const onEditTabs = (targetKey: any, action: "add" | "remove") => {
@@ -120,12 +143,24 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
       setResult((prev) => {
         const nextIdx = prev.cases.length + 1;
         const name = `Case ${nextIdx}`;
+        // 在同一闭包中设置激活用例，避免未使用参数告警
+        setActiveCaseKey(name);
         return {
           ...prev,
-          cases: [...prev.cases, { name, input: "", output: "", timeMs: null, passed: null, expected: "", error: null }],
+          cases: [
+            ...prev.cases,
+            {
+              name,
+              input: "",
+              output: "",
+              timeMs: null,
+              passed: null,
+              expected: "",
+              error: null,
+            },
+          ],
         };
       });
-      setActiveCaseKey((prev) => `Case ${result.cases.length + 1}`);
     } else if (action === "remove") {
       setResult((prev) => {
         const filtered = prev.cases.filter((c) => c.name !== targetKey);
@@ -139,17 +174,22 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
   const runCode = async () => {
     const ts = await import("typescript");
     const startAll = performance.now();
-    let anyFailed = false;
     const updatedCases: RunCase[] = [];
 
     // 逐用例运行
-    for (const c of (result.cases.length ? result.cases : [{ name: "Case 1", input: "", output: "" }])) {
+    for (const c of result.cases.length
+      ? result.cases
+      : [{ name: "Case 1", input: "", output: "" }]) {
       const origLog = console.log;
       const caseLines: string[] = [];
       console.log = (...args: any[]) => {
         const text = args
           .map((a) => {
-            try { return typeof a === "string" ? a : JSON.stringify(a); } catch { return String(a); }
+            try {
+              return typeof a === "string" ? a : JSON.stringify(a);
+            } catch {
+              return String(a);
+            }
           })
           .join(" ");
         caseLines.push(text);
@@ -162,12 +202,27 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
       try {
         const combined = `${c.input ? c.input + "\n" : ""}${code}`;
         if (lang === "javascript") {
-          const sf = ts.createSourceFile("input.js", combined, ts.ScriptTarget.ES2018, true, ts.ScriptKind.JS);
+          const sf = ts.createSourceFile(
+            "input.js",
+            combined,
+            ts.ScriptTarget.ES2018,
+            true,
+            ts.ScriptKind.JS
+          );
           const bareMsgs: string[] = [];
           const visit = (node: any) => {
-            if (ts.isExpressionStatement(node) && ts.isIdentifier(node.expression)) {
-              const pos = sf.getLineAndCharacterOfPosition(node.expression.getStart(sf));
-              bareMsgs.push(`input.js:${pos.line + 1}:${pos.character + 1} 发现独立标识符 '${node.expression.text}'`);
+            if (
+              ts.isExpressionStatement(node) &&
+              ts.isIdentifier(node.expression)
+            ) {
+              const pos = sf.getLineAndCharacterOfPosition(
+                node.expression.getStart(sf)
+              );
+              bareMsgs.push(
+                `input.js:${pos.line + 1}:${
+                  pos.character + 1
+                } 发现独立标识符 '${node.expression.text}'`
+              );
             }
             ts.forEachChild(node, visit);
           };
@@ -182,12 +237,27 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
             casePassed = true;
           }
         } else if (lang === "typescript") {
-          const sfPre = ts.createSourceFile("input.ts", combined, ts.ScriptTarget.ES2018, true, ts.ScriptKind.TS);
+          const sfPre = ts.createSourceFile(
+            "input.ts",
+            combined,
+            ts.ScriptTarget.ES2018,
+            true,
+            ts.ScriptKind.TS
+          );
           const bareMsgsTS: string[] = [];
           const visitPre = (node: any) => {
-            if (ts.isExpressionStatement(node) && ts.isIdentifier(node.expression)) {
-              const pos = sfPre.getLineAndCharacterOfPosition(node.expression.getStart(sfPre));
-              bareMsgsTS.push(`input.ts:${pos.line + 1}:${pos.character + 1} 发现独立标识符 '${node.expression.text}'`);
+            if (
+              ts.isExpressionStatement(node) &&
+              ts.isIdentifier(node.expression)
+            ) {
+              const pos = sfPre.getLineAndCharacterOfPosition(
+                node.expression.getStart(sfPre)
+              );
+              bareMsgsTS.push(
+                `input.ts:${pos.line + 1}:${
+                  pos.character + 1
+                } 发现独立标识符 '${node.expression.text}'`
+              );
             }
             ts.forEachChild(node, visitPre);
           };
@@ -208,10 +278,15 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
             const diags = resultTS.diagnostics || [];
             if (diags.length) {
               const messages = diags.map((d) => {
-                const fullMsg = typeof d.messageText === "string" ? d.messageText : ts.flattenDiagnosticMessageText(d.messageText, "\n");
+                const fullMsg =
+                  typeof d.messageText === "string"
+                    ? d.messageText
+                    : ts.flattenDiagnosticMessageText(d.messageText, "\n");
                 if (d.file && typeof d.start === "number") {
                   const pos = d.file.getLineAndCharacterOfPosition(d.start);
-                  return `TS${d.code} (${pos.line + 1},${pos.character + 1}): ${fullMsg}`;
+                  return `TS${d.code} (${pos.line + 1},${
+                    pos.character + 1
+                  }): ${fullMsg}`;
                 }
                 return `TS${d.code}: ${fullMsg}`;
               });
@@ -227,7 +302,9 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
             }
           }
         } else {
-          caseLines.push("当前仅支持在浏览器中运行 JavaScript/TypeScript 示例。其它语言可编辑但不执行。");
+          caseLines.push(
+            "当前仅支持在浏览器中运行 JavaScript/TypeScript 示例。其它语言可编辑但不执行。"
+          );
           casePassed = null;
         }
       } catch (e) {
@@ -249,13 +326,23 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
           caseLines.push("与期望输出不一致（使用严格匹配）。");
         }
       }
-      updatedCases.push({ ...c, output: outputStr, error: errorText, timeMs, passed: finalPass ?? null });
+      updatedCases.push({
+        ...c,
+        output: outputStr,
+        error: errorText,
+        timeMs,
+        passed: finalPass ?? null,
+      });
     }
 
     const endAll = performance.now();
     const totalMs = Math.round(endAll - startAll);
     setResult({
-      passed: updatedCases.every((c) => c.passed === true) ? true : updatedCases.some((c) => c.passed === false) ? false : null,
+      passed: updatedCases.every((c) => c.passed === true)
+        ? true
+        : updatedCases.some((c) => c.passed === false)
+        ? false
+        : null,
       timeMs: totalMs,
       cases: updatedCases,
     });
@@ -266,48 +353,103 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
   return (
     <div ref={containerRef} className="h-full flex flex-col">
       <div className="flex items-center gap-2 p-2 border-b border-gray-200">
-        <Select value={lang} onChange={setLang} options={languageOptions} size="small" style={{ width: 160 }} />
-        <Button size="small" type="primary" onClick={runCode}>运行</Button>
-        <Button size="small" onClick={formatCode}>格式化</Button>
-        <Button size="small" onClick={clearOutput}>清空输出</Button>
+        <Select
+          value={lang}
+          onChange={setLang}
+          options={languageOptions}
+          size="small"
+          style={{ width: 160 }}
+        />
+        <Button size="small" type="primary" onClick={runCode}>
+          运行
+        </Button>
+        <Button size="small" onClick={formatCode}>
+          格式化
+        </Button>
+        <Button size="small" onClick={clearOutput}>
+          清空输出
+        </Button>
       </div>
-      <div style={{ height: `calc(100% - ${outputHeight + splitterHeight}px)` }}>
-        <Editor height="100%" theme={theme} language={lang} value={code} onChange={(v) => setCode(v || "")} onMount={onMount} options={{ fontSize: 14, minimap: { enabled: false }, wordWrap: "on", automaticLayout: true, scrollBeyondLastLine: false, smoothScrolling: true }} />
+      <div
+        style={{ height: `calc(100% - ${outputHeight + splitterHeight}px)` }}
+      >
+        <Editor
+          height="100%"
+          theme={theme}
+          language={lang}
+          value={code}
+          onChange={(v) => setCode(v || "")}
+          onMount={onMount}
+          options={{
+            fontSize: 14,
+            minimap: { enabled: false },
+            wordWrap: "on",
+            automaticLayout: true,
+            scrollBeyondLastLine: false,
+            smoothScrolling: true,
+          }}
+        />
       </div>
-      <div style={{ height: splitterHeight, background: "#f3f4f6", borderTop: "1px solid #e5e7eb", borderBottom: "1px solid #e5e7eb", cursor: "row-resize" }} onMouseDown={() => setDragging(true)} title="拖动调整编辑器/输出高度" />
+      <div
+        style={{
+          height: splitterHeight,
+          background: "#f3f4f6",
+          borderTop: "1px solid #e5e7eb",
+          borderBottom: "1px solid #e5e7eb",
+          cursor: "row-resize",
+        }}
+        onMouseDown={() => setDragging(true)}
+        title="拖动调整编辑器/输出高度"
+      />
 
       {/* 测试结果区域 */}
-      <div className="border-t border-gray-200 bg-white" style={{ height: outputHeight, overflow: "hidden" }}>
-         <div className="flex items-center justify-between p-2">
-           <Segmented
-             size="small"
-             value={viewMode}
-             onChange={(v) => setViewMode(v as "cases" | "results")}
-             options={[
-               { label: "测试用例", value: "cases" },
-               { label: "测试结果", value: "results" },
-             ]}
-           />
-           <div className="flex items-center gap-3 text-sm">
-             {result.passed === true && <Tag color="green">通过</Tag>}
-             {result.passed === false && <Tag color="red">失败</Tag>}
-             {result.passed === null && <Tag color="default">待运行</Tag>}
-             <span className="text-gray-500">执行用时: {result.timeMs ?? 0} ms</span>
-           </div>
-         </div>
+      <div
+        className="border-t border-gray-200 bg-white"
+        style={{ height: outputHeight, overflow: "hidden" }}
+      >
+        <div className="flex items-center justify-between p-2">
+          <Segmented
+            size="small"
+            value={viewMode}
+            onChange={(v) => setViewMode(v as "cases" | "results")}
+            options={[
+              { label: "测试用例", value: "cases" },
+              { label: "测试结果", value: "results" },
+            ]}
+          />
+          <div className="flex items-center gap-3 text-sm">
+            {result.passed === true && <Tag color="green">通过</Tag>}
+            {result.passed === false && <Tag color="red">失败</Tag>}
+            {result.passed === null && <Tag color="default">待运行</Tag>}
+            <span className="text-gray-500">
+              执行用时: {result.timeMs ?? 0} ms
+            </span>
+          </div>
+        </div>
         <div className="px-2">
           <Tabs
             type="editable-card"
             onEdit={onEditTabs as any}
             activeKey={activeCaseKey}
             onChange={setActiveCaseKey}
-            items={(result.cases.length ? result.cases : [{ name: "Case 1", input: "", output: "", passed: null }]).map((c) => ({
+            items={(result.cases.length
+              ? result.cases
+              : [{ name: "Case 1", input: "", output: "", passed: null }]
+            ).map((c) => ({
               key: c.name,
               label: (
                 <span>
                   {c.name}
-                  {c.passed === true && <Tag color="green" style={{ marginLeft: 6 }}>通过</Tag>}
-                  {c.passed === false && <Tag color="red" style={{ marginLeft: 6 }}>失败</Tag>}
+                  {c.passed === true && (
+                    <Tag color="green" style={{ marginLeft: 6 }}>
+                      通过
+                    </Tag>
+                  )}
+                  {c.passed === false && (
+                    <Tag color="red" style={{ marginLeft: 6 }}>
+                      失败
+                    </Tag>
+                  )}
                 </span>
               ),
             }))}
@@ -318,49 +460,57 @@ const EditorPanel: React.FC<Props> = ({ initialCode, language = "typescript", th
             // 仅显示输入
             <>
               <div className="text-xs text-gray-600 mb-1">输入</div>
-               <Input.TextArea
-                 value={activeCase?.input || ""}
-                 onChange={(e) => updateActiveCaseInput(e.target.value)}
-                 placeholder={'在此填写用例输入片段，例如:\nconst arr = [2,7,11,15];\nconst target = 9;'}
-                 autoSize={{ minRows: 2, maxRows: 6 }}
-                 className="font-mono"
-               />
+              <Input.TextArea
+                value={activeCase?.input || ""}
+                onChange={(e) => updateActiveCaseInput(e.target.value)}
+                placeholder={
+                  "在此填写用例输入片段，例如:\nconst arr = [2,7,11,15];\nconst target = 9;"
+                }
+                autoSize={{ minRows: 2, maxRows: 6 }}
+                className="font-mono"
+              />
             </>
           ) : (
             // 仅显示测试结果
             <>
               <div className="flex items-center gap-3 text-sm">
-                  {activeCase?.passed === true && <Tag color="green">通过</Tag>}
-                  {activeCase?.passed === false && <Tag color="red">失败</Tag>}
-                  {activeCase?.passed == null && <Tag>待运行</Tag>}
-                  <span className="text-gray-500">执行用时: {activeCase?.timeMs ?? 0} ms</span>
+                {activeCase?.passed === true && <Tag color="green">通过</Tag>}
+                {activeCase?.passed === false && <Tag color="red">失败</Tag>}
+                {activeCase?.passed == null && <Tag>待运行</Tag>}
+                <span className="text-gray-500">
+                  执行用时: {activeCase?.timeMs ?? 0} ms
+                </span>
+              </div>
+              {activeCase?.error ? (
+                <div className="mt-4 bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-xs font-mono whitespace-pre-wrap break-words select-none">
+                  {activeCase.error}
                 </div>
-                {activeCase?.error ? (
-                  <div className="mt-4 bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-xs font-mono whitespace-pre-wrap break-words select-none">
-                    {activeCase.error}
+              ) : (
+                <>
+                  <div className="text-xs text-gray-600 mt-3 mb-1">输入</div>
+                  <Input.TextArea
+                    value={activeCase?.input || ""}
+                    disabled
+                    autoSize={{ minRows: 2, maxRows: 6 }}
+                    className="font-mono select-none"
+                  />
+                  <div className="text-xs text-gray-600 mt-3 mb-1">
+                    期望输出
                   </div>
-                ) : (
-                  <>
-                    <div className="text-xs text-gray-600 mt-3 mb-1">输入</div>
-                    <Input.TextArea
-                      value={activeCase?.input || ""}
-                      disabled
-                      autoSize={{ minRows: 2, maxRows: 6 }}
-                      className="font-mono select-none"
-                    />
-                    <div className="text-xs text-gray-600 mt-3 mb-1">期望输出</div>
-                    <Input.TextArea
-                      value={activeCase?.expected || ""}
-                      disabled
-                      autoSize={{ minRows: 2, maxRows: 6 }}
-                      className="font-mono select-none"
-                    />
-                    <div className="text-xs text-gray-600 mt-4 mb-1">输出</div>
-                    <div className="bg-gray-50 border border-gray-200 rounded px-3 py-2 text-xs font-mono whitespace-pre-wrap break-words select-none">
-                      {activeCase?.output || <span className="text-gray-400">无输出</span>}
-                    </div>
-                  </>
-                )}
+                  <Input.TextArea
+                    value={activeCase?.expected || ""}
+                    disabled
+                    autoSize={{ minRows: 2, maxRows: 6 }}
+                    className="font-mono select-none"
+                  />
+                  <div className="text-xs text-gray-600 mt-4 mb-1">输出</div>
+                  <div className="bg-gray-50 border border-gray-200 rounded px-3 py-2 text-xs font-mono whitespace-pre-wrap break-words select-none">
+                    {activeCase?.output || (
+                      <span className="text-gray-400">无输出</span>
+                    )}
+                  </div>
+                </>
+              )}
             </>
           )}
         </div>

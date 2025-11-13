@@ -4,7 +4,6 @@ import {
   Typography,
   Form,
   Input,
-  Select,
   Checkbox,
   Button,
   message,
@@ -38,22 +37,31 @@ const WeeklyTestSignup: React.FC = () => {
   const navigate = useNavigate();
   const loc = useLocation();
   const test = loc.state as WeeklyTestItem | undefined;
+  const allowAnytime = (test as any)?.allowAnytime === true;
   const [form] = Form.useForm();
 
   // 开放时间逻辑：仅在开始时间前 10 分钟至开始之间允许填写
-  const startTs = useMemo(() => (test?.startTime ? new Date(test.startTime).getTime() : undefined), [test?.startTime]);
-  const openTs = useMemo(() => (startTs ? startTs - 10 * 60 * 1000 : undefined), [startTs]);
+  const startTs = useMemo(
+    () => (test?.startTime ? new Date(test.startTime).getTime() : undefined),
+    [test?.startTime]
+  );
+  const openTs = useMemo(
+    () => (startTs ? startTs - 10 * 60 * 1000 : undefined),
+    [startTs]
+  );
   const [now, setNow] = useState<number>(Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
   const canFill = useMemo(() => {
-    if (!startTs || !openTs) return true; // 无开始时间则默认允许
+    if (allowAnytime) return true; // 往届：随时允许
+    if (!startTs || !openTs) return true; // 无开始时间默认允许
     return now >= openTs && now < startTs;
-  }, [now, startTs, openTs]);
+  }, [allowAnytime, now, startTs, openTs]);
 
   const countdown = useMemo(() => {
+    if (allowAnytime) return ""; // 往届不展示倒计时
     if (!startTs || !openTs) return "";
     if (now < openTs) {
       const diff = openTs - now;
@@ -65,7 +73,7 @@ const WeeklyTestSignup: React.FC = () => {
       return "已开赛，当前不可填写";
     }
     return "";
-  }, [now, startTs, openTs]);
+  }, [allowAnytime, now, startTs, openTs]);
 
   const onFinish = async (values: any) => {
     if (!canFill) {
@@ -125,87 +133,93 @@ const WeeklyTestSignup: React.FC = () => {
               {/* 开放状态提示 */}
               {countdown && (
                 <div className="mb-3">
-                  <Tag color={now < (openTs ?? 0) ? "warning" : "error"}>{countdown}</Tag>
+                  <Tag color={now < (openTs ?? 0) ? "warning" : "error"}>
+                    {countdown}
+                  </Tag>
                 </div>
               )}
-               <Form
-                 form={form}
-                 layout="vertical"
-                 onFinish={onFinish}
-                 requiredMark
-               >
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                   <Form.Item
-                     label="姓名"
-                     name="name"
-                     rules={[{ required: true, message: "请输入姓名" }]}
-                   >
+              <Form
+                form={form}
+                layout="vertical"
+                onFinish={onFinish}
+                requiredMark
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Form.Item
+                    label="姓名"
+                    name="name"
+                    rules={[{ required: true, message: "请输入姓名" }]}
+                  >
                     <Input placeholder="张三" disabled={!canFill} />
-                   </Form.Item>
+                  </Form.Item>
 
-                   <Form.Item
-                     label="学号"
-                     name="studentId"
-                     rules={[{ required: true, message: "请输入学号" }]}
-                   >
+                  <Form.Item
+                    label="学号"
+                    name="studentId"
+                    rules={[{ required: true, message: "请输入学号" }]}
+                  >
                     <Input placeholder="20230001" disabled={!canFill} />
-                   </Form.Item>
+                  </Form.Item>
 
-                   <Form.Item
-                     label="班级"
-                     name="className"
-                     rules={[{ required: true, message: "请输入班级" }]}
-                   >
+                  <Form.Item
+                    label="班级"
+                    name="className"
+                    rules={[{ required: true, message: "请输入班级" }]}
+                  >
                     <Input placeholder="软工 2201" disabled={!canFill} />
-                   </Form.Item>
+                  </Form.Item>
 
-                   <Form.Item
-                     label="邮箱"
-                     name="email"
-                     rules={[{ type: "email", message: "邮箱格式不正确" }]}
-                   >
-                    <Input placeholder="example@school.edu" disabled={!canFill} />
-                   </Form.Item>
+                  <Form.Item
+                    label="邮箱"
+                    name="email"
+                    rules={[{ type: "email", message: "邮箱格式不正确" }]}
+                  >
+                    <Input
+                      placeholder="example@school.edu"
+                      disabled={!canFill}
+                    />
+                  </Form.Item>
 
-                   <Form.Item
-                     label="手机号"
-                     name="phone"
-                     rules={[
-                       { pattern: /^\d{11}$/, message: "请输入 11 位手机号" },
-                     ]}
-                   >
+                  <Form.Item
+                    label="手机号"
+                    name="phone"
+                    rules={[
+                      { pattern: /^\d{11}$/, message: "请输入 11 位手机号" },
+                    ]}
+                  >
                     <Input placeholder="13800000000" disabled={!canFill} />
-                   </Form.Item>
-                 </div>
+                  </Form.Item>
+                </div>
 
-                 <Form.Item
-                   name="agree"
-                   valuePropName="checked"
-                   rules={[
-                     {
-                       validator: (_, v) =>
-                         v
-                           ? Promise.resolve()
-                           : Promise.reject(new Error("请勾选同意准考须知")),
-                     },
-                   ]}
-                 >
+                <Form.Item
+                  name="agree"
+                  valuePropName="checked"
+                  rules={[
+                    {
+                      validator: (_, v) =>
+                        v
+                          ? Promise.resolve()
+                          : Promise.reject(new Error("请勾选同意准考须知")),
+                    },
+                  ]}
+                >
+                  <Checkbox disabled={!canFill}>
+                    我已阅读并同意准考须知
+                  </Checkbox>
+                </Form.Item>
 
-                  <Checkbox disabled={!canFill}>我已阅读并同意准考须知</Checkbox>
-                 </Form.Item>
-
-                 <Form.Item>
-                   <Button
-                     type="primary"
-                     htmlType="submit"
-                     block
-                     className="rounded-lg"
-                     disabled={!canFill}
-                   >
-                     提交信息
-                   </Button>
-                 </Form.Item>
-               </Form>
+                <Form.Item>
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    block
+                    className="rounded-lg"
+                    disabled={!canFill}
+                  >
+                    提交信息
+                  </Button>
+                </Form.Item>
+              </Form>
             </div>
           </Card>
         </div>
