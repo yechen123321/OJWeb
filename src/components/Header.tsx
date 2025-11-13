@@ -41,12 +41,12 @@ const Header: React.FC = () => {
           >
             周测
           </Link>
-          <a
-            href="#"
+          <Link
+            to="/discussions"
             className="inline-block transition-all duration-200 ease-out hover:text-gray-900 hover:text-[16px]"
           >
             讨论
-          </a>
+          </Link>
         </nav>
 
         {/* Search */}

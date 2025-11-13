@@ -1,18 +1,19 @@
 import React from "react";
 import { BookOpen, ChevronRight, Flame } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Hero: React.FC = () => {
   return (
-    <section className="bg-white py-20">
-      <div className="container mx-auto px-4 text-center">
+    <section className="bg-white py-20" aria-labelledby="home-hero-title">
+      <div className="max-w-7xl mx-auto px-6 text-center">
         {/* Badge */}
-        <div className="inline-flex items-center px-4 py-1 rounded-md bg-blue-100 text-blue-600 text-sm font-medium mb-6">
-          <Flame className="mr-1 h-3 w-3" />
+        <div className="inline-flex items-center px-4 py-1 rounded-md bg-blue-100 text-blue-600 text-sm font-medium mb-6" aria-label="每日一题挑战进行中">
+          <Flame className="mr-1 h-3 w-3" aria-hidden="true" />
           每日一题挑战进行中
         </div>
 
         {/* Main Title */}
-        <h1 className="text-5xl md:text-6xl !font-bold text-gray-900 mb-6 leading-tight">
+        <h1 id="home-hero-title" className="text-5xl md:text-6xl !font-bold text-gray-900 mb-6 leading-tight">
           提升编程能力的
           <span className="text-blue-500">最佳平台</span>
         </h1>
@@ -24,14 +25,22 @@ const Hero: React.FC = () => {
 
         {/* CTA Buttons */}
         <div className="flex items-center justify-center gap-4">
-          <button className="px-5 py-4 hover:cursor-pointer bg-blue-500 !text-white font-medium rounded-lg hover:bg-blue-600 transition-colors inline-flex items-center">
+          <Link
+            to="/problems"
+            className="px-5 py-4 hover:cursor-pointer bg-blue-500 !text-white font-medium rounded-lg hover:bg-blue-600 transition-colors inline-flex items-center focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600"
+            aria-label="前往题库开始做题"
+          >
             开始做题
-            <ChevronRight className="ml-2 h-4 w-4" />
-          </button>
-          <button className="px-5 py-4 hover:cursor-pointer border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors inline-flex items-center">
-            <BookOpen className="mr-2 h-4 w-4" />
+            <ChevronRight className="ml-2 h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link
+            to="/weekly-tests"
+            className="px-5 py-4 hover:cursor-pointer border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors inline-flex items-center focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+            aria-label="查看学习路径与竞赛"
+          >
+            <BookOpen className="mr-2 h-4 w-4" aria-hidden="true" />
             学习路径
-          </button>
+          </Link>
         </div>
       </div>
     </section>

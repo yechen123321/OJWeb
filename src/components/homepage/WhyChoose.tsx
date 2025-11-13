@@ -81,7 +81,7 @@ const WhyChoose: React.FC = () => {
               key={index}
               className="text-center bg-[#F8F8F8] p-8 rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-lg transition-all duration-300"
             >
-              <div className="flex justify-center mb-6">{feature.icon}</div>
+              <div className="flex justify-center mb-6" aria-hidden="true">{feature.icon}</div>
               <h3 className="text-2xl !font-bold text-gray-900 mb-4">
                 {feature.title}
               </h3>

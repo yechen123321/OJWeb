@@ -81,12 +81,18 @@ const Metrics: React.FC = () => {
   ];
 
   return (
-    <section className="mt-16">
-      <div className="container mx-auto px-4">
+    <section className="mt-16" aria-labelledby="home-metrics-title">
+      <div className="max-w-7xl mx-auto px-6">
+        <h2 id="home-metrics-title" className="sr-only">平台关键指标</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {metrics.map((metric, index) => (
-            <div key={index} className="text-center bg-[white] p-6 rounded-md ">
-              <div className="flex justify-center mb-4">{metric.icon}</div>
+            <div
+              key={index}
+              className="text-center bg-white p-6 rounded-xl border border-gray-100 shadow-sm"
+              role="group"
+              aria-label={`${metric.label} ${metric.value}`}
+            >
+              <div className="flex justify-center mb-4" aria-hidden="true">{metric.icon}</div>
               <div className="text-3xl font-bold text-gray-900 mb-2">
                 {metric.value}
               </div>

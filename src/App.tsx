@@ -7,6 +7,9 @@ import ProblemBank from "./pages/ProblemBank";
 import ProblemSolve from "./pages/ProblemSolve";
 import WeeklyTests from "./pages/WeeklyTests";
 import WeeklyTestSignup from "./pages/WeeklyTestSignup";
+import Discussions from "./pages/Discussions";
+import DiscussionThread from "./pages/DiscussionThread";
+import NewDiscussion from "./pages/NewDiscussion";
 
 function App() {
   return (
@@ -19,6 +22,9 @@ function App() {
         <Route path="/problems/:id" element={<ProblemSolve />} />
         <Route path="/weekly-tests" element={<WeeklyTests />} />
         <Route path="/weekly-tests/:id/signup" element={<WeeklyTestSignup />} />
+        <Route path="/discussions" element={<Discussions />} />
+        <Route path="/discussions/new" element={<NewDiscussion />} />
+        <Route path="/discussions/:id" element={<DiscussionThread />} />
       </Routes>
     </div>
   );
