@@ -53,7 +53,7 @@ const DiscussionThread: React.FC = () => {
   }, [stateThread]);
 
   const [content] = useState<string>(() => {
-    const st = location.state as any;
+    const st = location.state as { contentText?: string } | null;
     return st?.contentText ?? initialMarkdown;
   });
   const [replies, setReplies] = useState<ReplyItem[]>([
@@ -198,7 +198,7 @@ const DiscussionThread: React.FC = () => {
       arr.map((r) => (r.id === topId ? { ...r, children: r.children ? [...r.children, newChild] : [newChild] } : r));
     setReplies((prev) => appendToTop(prev));
     // 发布后收起对应的内联输入框：移除该键
-    setInlineReply((prev) => { const { [targetId]: _, ...rest } = prev; return rest; });
+    setInlineReply((prev) => { const rest = { ...prev }; delete (rest as Record<number, string | undefined>)[targetId]; return rest; });
     message.success("子回复已发布");
   };
 
@@ -269,7 +269,7 @@ const DiscussionThread: React.FC = () => {
                       remarkPlugins={[remarkGfm]}
                       rehypePlugins={[rehypeHighlight]}
                       components={{
-                        img: ({ node, ...props }) => (
+                        img: (props) => (
                           <img loading="lazy" {...props} style={{ maxWidth: "100%", borderRadius: 8 }} />
                         ),
                       }}
@@ -296,7 +296,7 @@ const DiscussionThread: React.FC = () => {
                             </div>
                           </div>
                           <div className="mt-3 prose max-w-none select-text">
-                            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]} components={{ img: ({ node, ...props }) => (<img loading="lazy" {...props} style={{ maxWidth: "100%", borderRadius: 8 }} />) }}>
+                            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]} components={{ img: (props) => (<img loading="lazy" {...props} style={{ maxWidth: "100%", borderRadius: 8 }} />) }}>
                               {item.content}
                             </ReactMarkdown>
                           </div>
@@ -319,7 +319,7 @@ const DiscussionThread: React.FC = () => {
                               />
                               <div className="mt-2 flex items-center gap-2">
                                 <Button type="primary" size="small" onClick={() => submitChildReply(item.id)}>发布</Button>
-                                <Button size="small" onClick={() => setInlineReply((prev) => { const { [item.id]: _, ...rest } = prev; return rest; })}>取消</Button>
+                                <Button size="small" onClick={() => setInlineReply((prev) => { const rest = { ...prev }; delete (rest as Record<number, string | undefined>)[item.id]; return rest; })}>取消</Button>
                               </div>
                             </div>
                           )}
@@ -343,7 +343,7 @@ const DiscussionThread: React.FC = () => {
                                   {child.repliedToUsername && (
                                     <p className="text-gray-600 text-sm">回复@{child.repliedToUsername}</p>
                                   )}
-                                  <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]} components={{ img: ({ node, ...props }) => (<img loading="lazy" {...props} style={{ maxWidth: "100%", borderRadius: 8 }} />) }}>
+                                  <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]} components={{ img: (props) => (<img loading="lazy" {...props} style={{ maxWidth: "100%", borderRadius: 8 }} />) }}>
                                     {child.content}
                                   </ReactMarkdown>
                                 </div>
@@ -382,7 +382,7 @@ const DiscussionThread: React.FC = () => {
                                     />
                                     <div className="mt-2 flex items-center gap-2">
                                       <Button type="primary" size="small" onClick={() => submitChildReply(child.id)}>发布</Button>
-                                      <Button size="small" onClick={() => setInlineReply((prev) => { const { [child.id]: _, ...rest } = prev; return rest; })}>取消</Button>
+                                      <Button size="small" onClick={() => setInlineReply((prev) => { const rest = { ...prev }; delete (rest as Record<number, string | undefined>)[child.id]; return rest; })}>取消</Button>
                                     </div>
                                   </div>
                                 )}

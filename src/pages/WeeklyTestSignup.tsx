@@ -37,7 +37,7 @@ const WeeklyTestSignup: React.FC = () => {
   const navigate = useNavigate();
   const loc = useLocation();
   const test = loc.state as WeeklyTestItem | undefined;
-  const allowAnytime = (test as any)?.allowAnytime === true;
+  const allowAnytime = !!((loc.state as { allowAnytime?: boolean } | null)?.allowAnytime);
   const [form] = Form.useForm();
 
   // 开放时间逻辑：仅在开始时间前 10 分钟至开始之间允许填写
@@ -75,7 +75,15 @@ const WeeklyTestSignup: React.FC = () => {
     return "";
   }, [allowAnytime, now, startTs, openTs]);
 
-  const onFinish = async (values: any) => {
+  interface SignupFormValues {
+    name: string;
+    studentId: string;
+    className: string;
+    email?: string;
+    phone?: string;
+    agree: boolean;
+  }
+  const onFinish = async (values: SignupFormValues) => {
     if (!canFill) {
       message.warning("仅在开赛前 10 分钟内允许填写");
       return;

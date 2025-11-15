@@ -42,7 +42,9 @@ const FeatureCarousel: React.FC = () => {
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    timerRef.current && window.clearInterval(timerRef.current);
+    if (timerRef.current) {
+      window.clearInterval(timerRef.current);
+    }
     timerRef.current = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % slides.length);
     }, 5000);

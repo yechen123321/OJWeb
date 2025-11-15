@@ -3,6 +3,8 @@ import { Select, Button } from "antd";
 // 新增：Tabs、Tag、Input 用于测试结果与输入编辑
 import { Tabs, Tag, Input, Segmented } from "antd";
 import Editor, { loader } from "@monaco-editor/react";
+import type { editor as MonacoEditorNS } from "monaco-editor";
+import type * as TSType from "typescript";
 
 loader.config({ monaco: undefined });
 
@@ -76,9 +78,9 @@ const EditorPanel: React.FC<Props> = ({
   // 视图状态：测试用例 / 测试结果
   const [viewMode, setViewMode] = useState<"cases" | "results">("cases");
 
-  const editorRef = useRef<any>(null);
+  const editorRef = useRef<MonacoEditorNS.IStandaloneCodeEditor | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const onMount = (editor: any) => {
+  const onMount = (editor: MonacoEditorNS.IStandaloneCodeEditor) => {
     editorRef.current = editor;
   };
 
@@ -109,7 +111,7 @@ const EditorPanel: React.FC<Props> = ({
     const editor = editorRef.current;
     try {
       await editor?.getAction?.("editor.action.formatDocument")?.run?.();
-    } catch {}
+    } catch { void 0; }
   };
 
   const clearOutput = () => {
@@ -138,7 +140,8 @@ const EditorPanel: React.FC<Props> = ({
   // 移除未使用的更新期望输出函数，保持代码整洁
 
   // Tabs 可编辑卡片：新增/删除用例
-  const onEditTabs = (targetKey: any, action: "add" | "remove") => {
+  type TabsOnEdit = NonNullable<React.ComponentProps<typeof Tabs>["onEdit"]>;
+  const onEditTabs: TabsOnEdit = (targetKey, action) => {
     if (action === "add") {
       setResult((prev) => {
         const nextIdx = prev.cases.length + 1;
@@ -163,7 +166,7 @@ const EditorPanel: React.FC<Props> = ({
       });
     } else if (action === "remove") {
       setResult((prev) => {
-        const filtered = prev.cases.filter((c) => c.name !== targetKey);
+        const filtered = prev.cases.filter((c) => c.name !== String(targetKey));
         const newActive = filtered.length ? filtered[0].name : "Case 1";
         setActiveCaseKey(newActive);
         return { ...prev, cases: filtered };
@@ -182,7 +185,7 @@ const EditorPanel: React.FC<Props> = ({
       : [{ name: "Case 1", input: "", output: "" }]) {
       const origLog = console.log;
       const caseLines: string[] = [];
-      console.log = (...args: any[]) => {
+      console.log = (...args: unknown[]) => {
         const text = args
           .map((a) => {
             try {
@@ -193,7 +196,7 @@ const EditorPanel: React.FC<Props> = ({
           })
           .join(" ");
         caseLines.push(text);
-        origLog(...args);
+        (origLog as (...x: unknown[]) => void)(...args);
       };
 
       const start = performance.now();
@@ -210,7 +213,7 @@ const EditorPanel: React.FC<Props> = ({
             ts.ScriptKind.JS
           );
           const bareMsgs: string[] = [];
-          const visit = (node: any) => {
+          const visit = (node: TSType.Node) => {
             if (
               ts.isExpressionStatement(node) &&
               ts.isIdentifier(node.expression)
@@ -231,7 +234,6 @@ const EditorPanel: React.FC<Props> = ({
             errorText = ["静态检查（已阻止执行）：", ...bareMsgs].join("\n");
             casePassed = false;
           } else {
-            // eslint-disable-next-line no-new-func
             const fn = new Function(combined);
             fn();
             casePassed = true;
@@ -245,7 +247,7 @@ const EditorPanel: React.FC<Props> = ({
             ts.ScriptKind.TS
           );
           const bareMsgsTS: string[] = [];
-          const visitPre = (node: any) => {
+          const visitPre = (node: TSType.Node) => {
             if (
               ts.isExpressionStatement(node) &&
               ts.isIdentifier(node.expression)
@@ -295,24 +297,23 @@ const EditorPanel: React.FC<Props> = ({
               casePassed = false;
             } else {
               const js = resultTS.outputText;
-              // eslint-disable-next-line no-new-func
               const fn = new Function(js);
               fn();
               casePassed = true;
             }
-          }
-        } else {
-          caseLines.push(
-            "当前仅支持在浏览器中运行 JavaScript/TypeScript 示例。其它语言可编辑但不执行。"
-          );
-          casePassed = null;
         }
-      } catch (e) {
-        errorText = `Error: ${String(e)}`;
-        casePassed = false;
-      } finally {
-        console.log = (console as any)._origLog || console.log; // 防御：恢复 console
+      } else {
+        caseLines.push(
+          "当前仅支持在浏览器中运行 JavaScript/TypeScript 示例。其它语言可编辑但不执行。"
+        );
+        casePassed = null;
       }
+    } catch (e) {
+      errorText = `Error: ${String(e)}`;
+      casePassed = false;
+    } finally {
+      console.log = origLog;
+    }
       const end = performance.now();
       const timeMs = Math.round(end - start);
       const outputStr = caseLines.join("\n");
@@ -429,7 +430,7 @@ const EditorPanel: React.FC<Props> = ({
         <div className="px-2">
           <Tabs
             type="editable-card"
-            onEdit={onEditTabs as any}
+            onEdit={onEditTabs}
             activeKey={activeCaseKey}
             onChange={setActiveCaseKey}
             items={(result.cases.length

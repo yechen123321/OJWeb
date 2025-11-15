@@ -68,7 +68,7 @@ const ProblemSolve: React.FC = () => {
     e.preventDefault();
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch { void 0; }
     const onMove = (ev: PointerEvent) => {
       if (!draggingRef.current || !containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
@@ -90,7 +90,7 @@ const ProblemSolve: React.FC = () => {
       window.removeEventListener("pointerup", onUp);
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
-      } catch {}
+      } catch { void 0; }
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);

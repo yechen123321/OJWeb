@@ -163,7 +163,7 @@ const ProblemBank: React.FC = () => {
   }, [solved]);
 
   const filtered = useMemo(() => {
-    let list = mockProblems.filter((p) => {
+    const list = mockProblems.filter((p) => {
       if (difficulty !== "全部" && p.difficulty !== difficulty) return false;
       if (search && !p.title.toLowerCase().includes(search.toLowerCase()))
         return false;
@@ -183,9 +183,11 @@ const ProblemBank: React.FC = () => {
         list.sort((a, b) => b.submissions - a.submissions);
         break;
       case "难度":
-        const weight = { 困难: 3, 中等: 2, 简单: 1 } as const;
-        list.sort((a, b) => weight[b.difficulty] - weight[a.difficulty]);
-        break;
+        {
+          const weight = { 困难: 3, 中等: 2, 简单: 1 } as const;
+          list.sort((a, b) => weight[b.difficulty] - weight[a.difficulty]);
+          break;
+        }
       default:
         list.sort((a, b) => a.id - b.id);
     }

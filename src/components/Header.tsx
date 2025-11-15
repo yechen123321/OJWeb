@@ -1,7 +1,8 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Header: React.FC = () => {
+  const navigate = useNavigate();
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-gray-200 bg-[#F9F9F9]">
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-16">
@@ -51,10 +52,16 @@ const Header: React.FC = () => {
 
         {/* Search */}
         <div className="flex items-center gap-3">
-          <button className="px-3 py-1.5 !text-[15px] text-sm inline-block text-[#0056A4] hover:text-[#0056A4] hover:!text-[16px] hover:cursor-pointer transition-all duration-200 ease-out">
+          <button
+            className="px-3 py-1.5 !text-[15px] text-sm inline-block text-[#0056A4] hover:text-[#0056A4] hover:!text-[16px] hover:cursor-pointer transition-all duration-200 ease-out"
+            onClick={() => navigate("/auth", { state: { mode: "登录" } })}
+          >
             登录
           </button>
-          <button className="px-3 py-1.5 !text-[15px] inline-block bg-[#0056A4] !text-white hover:text-white rounded-md hover:cursor-pointer hover:bg-[#1966AC] transition-all duration-200 ease-out hover:!text-[16px]">
+          <button
+            className="px-3 py-1.5 !text-[15px] inline-block bg-[#0056A4] !text-white hover:text-white rounded-md hover:cursor-pointer hover:bg-[#1966AC] transition-all duration-200 ease-out hover:!text-[16px]"
+            onClick={() => navigate("/auth", { state: { mode: "注册" } })}
+          >
             注册
           </button>
         </div>
