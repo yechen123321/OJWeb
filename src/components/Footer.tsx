@@ -1,13 +1,14 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 const Footer: React.FC = () => {
   return (
-    <footer className="bg-[#F3F4F6] text-gray-800">
+    <footer className="bg-[#F9F9F9] text-gray-800">
       <div className="max-w-7xl mx-auto px-6 py-12">
         {/* 主要内容区域 */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
           {/* Logo 和描述 */}
-          <div className="md:col-span-2">
+          <div>
             <div className="flex items-center gap-2 mb-4">
               <div className="w-8 h-8 rounded bg-blue-500 flex items-center justify-center">
                 <svg
@@ -32,28 +33,28 @@ const Footer: React.FC = () => {
             <h3 className="font-semibold text-gray-900 mb-4">快速链接</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <a
-                  href="#"
+                <Link
+                  to="/problems"
                   className="text-gray-600 hover:text-gray-900 transition-colors"
                 >
                   题库
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#"
+                <Link
+                  to="/weekly-tests"
                   className="text-gray-600 hover:text-gray-900 transition-colors"
                 >
                   竞赛
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#"
+                <Link
+                  to="/discussions"
                   className="text-gray-600 hover:text-gray-900 transition-colors"
                 >
                   讨论
-                </a>
+                </Link>
               </li>
               <li>
                 <a
@@ -107,49 +108,15 @@ const Footer: React.FC = () => {
         </div>
 
         {/* 分隔线 */}
-        <div className="border-t border-gray-300 pt-8">
+        <div className="border-t border-gray-200 pt-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="text-gray-600 text-sm">
               © 2025 CodeJudge. All rights reserved.
             </div>
-            <div className="flex items-center gap-6">
-              {/* 社交媒体图标 */}
-              <a
-                href="#"
-                className="text-gray-500 hover:text-gray-700 transition-colors"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616..." />
-                </svg>
-              </a>
-              <a
-                href="#"
-                className="text-gray-500 hover:text-gray-700 transition-colors"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 ..." />
-                </svg>
-              </a>
-              <a
-                href="#"
-                className="text-gray-500 hover:text-gray-700 transition-colors"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.0..." />
-                </svg>
-              </a>
+            <div className="text-gray-600 text-sm flex items-center gap-4">
+              <a href="#" className="hover:text-gray-900 transition-colors">使用条款</a>
+              <span className="text-gray-400">·</span>
+              <a href="#" className="hover:text-gray-900 transition-colors">隐私政策</a>
             </div>
           </div>
         </div>

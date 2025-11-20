@@ -10,10 +10,30 @@ import { store } from "./store";
 
 // 抑制 Monaco 加载器在卸载/切换时的取消异常噪音
 window.addEventListener("unhandledrejection", (event) => {
-  const r: any = event.reason;
-  const msg: string = (r && (r.msg || r.message)) || "";
-  const type: string | undefined = r && r.type;
-  if (type === "cancelation" || /cancel/i.test(msg) || r?.name === "Canceled") {
+  const r: unknown = event.reason;
+  const msg: string = (() => {
+    if (typeof r === "object" && r) {
+      const obj = r as Record<string, unknown>;
+      const m = obj.msg ?? obj.message;
+      return typeof m === "string" ? m : "";
+    }
+    return "";
+  })();
+  const type: string | undefined = (() => {
+    if (typeof r === "object" && r) {
+      const v = (r as Record<string, unknown>).type;
+      return typeof v === "string" ? v : undefined;
+    }
+    return undefined;
+  })();
+  const name: string | undefined = (() => {
+    if (typeof r === "object" && r) {
+      const v = (r as Record<string, unknown>).name;
+      return typeof v === "string" ? v : undefined;
+    }
+    return undefined;
+  })();
+  if (type === "cancelation" || /cancel/i.test(msg) || name === "Canceled") {
     event.preventDefault();
   }
 });

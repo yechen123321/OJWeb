@@ -10,6 +10,8 @@ import WeeklyTestSignup from "./pages/WeeklyTestSignup";
 import Discussions from "./pages/Discussions";
 import DiscussionThread from "./pages/DiscussionThread";
 import NewDiscussion from "./pages/NewDiscussion";
+import Auth from "./pages/Auth";
+import NotFound from "./pages/NotFound";
 import SolutionDetail from "./pages/SolutionDetail";
 
 function App() {
@@ -27,6 +29,8 @@ function App() {
         <Route path="/discussions" element={<Discussions />} />
         <Route path="/discussions/new" element={<NewDiscussion />} />
         <Route path="/discussions/:id" element={<DiscussionThread />} />
+        <Route path="/auth" element={<Auth />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
   );
