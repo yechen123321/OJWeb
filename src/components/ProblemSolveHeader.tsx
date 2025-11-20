@@ -16,9 +16,10 @@ import {
 interface Props {
   title?: string;
   problemId?: number;
+  onRun?: () => void;
 }
 
-const ProblemSolveHeader: React.FC<Props> = ({ title, problemId }) => {
+const ProblemSolveHeader: React.FC<Props> = ({ title, problemId, onRun }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -100,6 +101,7 @@ const ProblemSolveHeader: React.FC<Props> = ({ title, problemId }) => {
               size="small"
               className="hover:cursor-pointer"
               icon={<Play className="w-4 h-4" />}
+              onClick={onRun}
             >
               运行
             </Button>

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { Select, Button } from "antd";
 // 新增：Tabs、Tag、Input 用于测试结果与输入编辑
 import { Tabs, Tag, Input, Segmented } from "antd";
@@ -10,6 +10,10 @@ interface Props {
   initialCode?: string;
   language?: string;
   theme?: "vs-dark" | "light";
+}
+
+export interface EditorPanelRef {
+  runCode: () => Promise<void>;
 }
 
 interface RunCase {
@@ -36,11 +40,11 @@ const languageOptions = [
   { label: "C++", value: "cpp" },
 ];
 
-const EditorPanel: React.FC<Props> = ({
+const EditorPanel = forwardRef<EditorPanelRef, Props>(({
   initialCode,
   language = "typescript",
   theme = "vs-dark",
-}) => {
+}, ref) => {
   const [lang, setLang] = useState<string>(language);
   const [code, setCode] = useState<string>(initialCode ?? defaultCode);
   const [outputHeight, setOutputHeight] = useState<number>(164);
@@ -112,19 +116,10 @@ const EditorPanel: React.FC<Props> = ({
     } catch {}
   };
 
-  const clearOutput = () => {
-    setResult((prev) => ({
-      passed: null,
-      timeMs: null,
-      cases: prev.cases.map((c) => ({
-        ...c,
-        output: "",
-        timeMs: null,
-        passed: null,
-        error: null,
-      })),
-    }));
-  };
+  // 暴露 runCode 方法给父组件
+  useImperativeHandle(ref, () => ({
+    runCode,
+  }));
 
   // 更新当前用例的输入片段
   const updateActiveCaseInput = (value: string) => {
@@ -360,14 +355,8 @@ const EditorPanel: React.FC<Props> = ({
           size="small"
           style={{ width: 160 }}
         />
-        <Button size="small" type="primary" onClick={runCode}>
-          运行
-        </Button>
         <Button size="small" onClick={formatCode}>
           格式化
-        </Button>
-        <Button size="small" onClick={clearOutput}>
-          清空输出
         </Button>
       </div>
       <div
@@ -517,6 +506,9 @@ const EditorPanel: React.FC<Props> = ({
       </div>
     </div>
   );
-};
+});
+
+EditorPanel.displayName = "EditorPanel";
 
 export default EditorPanel;
+export type { EditorPanelRef };

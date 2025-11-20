@@ -16,3 +16,19 @@
 .monaco-editor .overflow-guard {
   height: 100% !important;
 }
+
+/* Tooltip 弹出层限制在视口内 */
+.ant-tooltip {
+  max-width: calc(100vw - 16px) !important;
+}
+
+.ant-tooltip-inner {
+  max-width: calc(100vw - 16px) !important;
+  word-wrap: break-word;
+  white-space: normal;
+}
+
+/* 确保 Tooltip 不会超出页面边界 */
+body {
+  overflow-x: hidden;
+}

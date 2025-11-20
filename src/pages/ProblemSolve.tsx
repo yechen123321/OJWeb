@@ -3,7 +3,8 @@ import ProblemSolveHeader from "../components/ProblemSolveHeader";
 import { Card, Tabs } from "antd";
 import { useLocation, useParams } from "react-router-dom";
 import ProblemDescription from "../components/ProblemDescription";
-import EditorPanel from "../components/EditorPanel";
+import EditorPanel, { type EditorPanelRef } from "../components/EditorPanel";
+import SolutionList from "../components/SolutionList";
 
 interface ProblemItem {
   id: number;
@@ -55,10 +56,15 @@ const ProblemSolve: React.FC = () => {
 
   // 分栏宽度与收起控制
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const editorPanelRef = useRef<EditorPanelRef>(null);
   const [leftWidth, setLeftWidth] = useState<number>(480);
   const draggingRef = useRef<boolean>(false);
   const rafPendingRef = useRef<boolean>(false);
   const lastXRef = useRef<number>(0);
+
+  const handleRun = () => {
+    editorPanelRef.current?.runCode();
+  };
 
   const minLeft = 280; // 左侧最小宽度
   const minRight = 360; // 右侧最小宽度，避免过度压缩
@@ -101,6 +107,7 @@ const ProblemSolve: React.FC = () => {
       <ProblemSolveHeader
         title={problem?.title || `题目 #${id}`}
         problemId={problem?.id || Number(id)}
+        onRun={handleRun}
       />
       <div className="pt-12 select-none no-select flex-1 min-h-0">
         {/* 主内容区：可拖拽分栏 */}
@@ -142,11 +149,8 @@ const ProblemSolve: React.FC = () => {
                             key: "solution",
                             label: "题解",
                             children: (
-                              <div className="text-gray-600 leading-relaxed select-text">
-                                <p>
-                                  这里展示题解与思路，支持 Markdown
-                                  渲染与代码高亮（待接入）。
-                                </p>
+                              <div className="h-full" style={{ minHeight: "400px" }}>
+                                <SolutionList problemId={problem?.id || Number(id)} />
                               </div>
                             ),
                           },
@@ -181,7 +185,7 @@ const ProblemSolve: React.FC = () => {
                     styles={{ body: { height: "100%", padding: 0 } }}
                   >
                     <div className="h-full">
-                      <EditorPanel />
+                      <EditorPanel ref={editorPanelRef} />
                     </div>
                   </Card>
                 </div>
