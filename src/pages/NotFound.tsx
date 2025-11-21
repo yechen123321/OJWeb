@@ -3,8 +3,11 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { Button, Result } from "antd";
 import { useNavigate } from "react-router-dom";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 const NotFound: React.FC = () => {
+  useDocumentTitle("页面不存在", " - 404");
+  
   const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-[#F9F9F9] flex flex-col">

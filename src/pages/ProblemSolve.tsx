@@ -5,6 +5,7 @@ import { useLocation, useParams } from "react-router-dom";
 import ProblemDescription from "../components/ProblemDescription";
 import EditorPanel, { type EditorPanelRef } from "../components/EditorPanel";
 import SolutionList from "../components/SolutionList";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 interface ProblemItem {
   id: number;
@@ -54,6 +55,9 @@ const ProblemSolve: React.FC = () => {
     return fallbackProblems.find((p) => p.id === pid);
   }, [stateProblem, id]);
 
+  // 动态设置页面标题
+  useDocumentTitle(problem ? `${problem.title} - 题目详情` : "题目详情");
+
   // 分栏宽度与收起控制
   const containerRef = useRef<HTMLDivElement | null>(null);
   const editorPanelRef = useRef<EditorPanelRef>(null);
@@ -74,7 +78,7 @@ const ProblemSolve: React.FC = () => {
     e.preventDefault();
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
-    } catch { void 0; }
+    } catch {}
     const onMove = (ev: PointerEvent) => {
       if (!draggingRef.current || !containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
@@ -96,7 +100,7 @@ const ProblemSolve: React.FC = () => {
       window.removeEventListener("pointerup", onUp);
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
-      } catch { void 0; }
+      } catch {}
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);

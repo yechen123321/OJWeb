@@ -9,6 +9,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { Typography } from "antd";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 const data = [
   { name: "周一", uv: 400 },
@@ -21,9 +22,13 @@ const data = [
 ];
 
 const Charts: React.FC = () => {
+  useDocumentTitle("图表示例");
+  
   return (
-    <div style={{ width: "100%", height: 360 }}>
-      <Typography.Title level={3}>图表示例（Recharts）</Typography.Title>
+    <div style={{ width: "100%", height: 360, padding: '20px' }}>
+      <div className="page-title-wrapper mb-6">
+        <Typography.Title level={3} style={{ margin: 0 }}>图表示例（Recharts）</Typography.Title>
+      </div>
       <ResponsiveContainer>
         <BarChart
           data={data}

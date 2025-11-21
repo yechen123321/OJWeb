@@ -4,10 +4,13 @@ import Footer from "../components/Footer";
 import { Card, Typography, Input, Select, message } from "antd";
 import MarkdownEditor from "../components/MarkdownEditor";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 const categories = ["题解", "经验", "官方"];
 
 const NewDiscussion: React.FC = () => {
+  useDocumentTitle("发布新主题");
+  
   const navigate = useNavigate();
   const location = useLocation();
   const presetCategory = (location.state as { category?: string } | undefined)?.category;
@@ -42,9 +45,11 @@ const NewDiscussion: React.FC = () => {
       <div className="pt-20 select-none no-select flex-1">
         <section className="py-6 bg-[#F9F9F9]">
           <div className="max-w-7xl mx-auto px-6">
-            <div className="mb-4 flex items-center justify-between">
-              <Typography.Title level={3} style={{ margin: 0 }}>发布新主题</Typography.Title>
-              <button onClick={() => navigate(-1)} className="px-3 py-1.5 border border-gray-300 rounded hover:bg-gray-50 hover:cursor-pointer">返回</button>
+            <div className="mb-6 flex items-center justify-between">
+              <div className="page-title-wrapper">
+                <Typography.Title level={3} style={{ margin: 0 }}>发布新主题</Typography.Title>
+              </div>
+              <button onClick={() => navigate(-1)} className="px-3 py-1.5 border border-gray-300 rounded hover:bg-gray-50 hover:cursor-pointer transition-colors">返回</button>
             </div>
 
             <Card className="rounded-xl mb-4">

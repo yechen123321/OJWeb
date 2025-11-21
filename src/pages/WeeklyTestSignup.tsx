@@ -12,6 +12,7 @@ import {
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 interface WeeklyTestItem {
   id: number;
@@ -39,6 +40,9 @@ const WeeklyTestSignup: React.FC = () => {
   const test = loc.state as WeeklyTestItem | undefined;
   const allowAnytime = !!((loc.state as { allowAnytime?: boolean } | null)?.allowAnytime);
   const [form] = Form.useForm();
+
+  // 动态设置页面标题
+  useDocumentTitle(test ? `${test.title} - 报名` : "周测报名");
 
   // 开放时间逻辑：仅在开始时间前 10 分钟至开始之间允许填写
   const startTs = useMemo(
@@ -104,16 +108,18 @@ const WeeklyTestSignup: React.FC = () => {
       <Header />
       <div className="pt-16">
         <div className="max-w-4xl mx-auto px-6 py-10">
-          <Typography.Title level={3} style={{ marginTop: 0 }}>
-            周测信息填写
-          </Typography.Title>
+          <div className="page-title-wrapper mb-6">
+            <Typography.Title level={3} style={{ margin: 0 }}>
+              周测信息填写
+            </Typography.Title>
+          </div>
 
           {/* Header Card */}
           <Card className="rounded-2xl mb-6 overflow-hidden border border-gray-100">
             <div className="h-1 w-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500" />
             <div className="p-6">
               <div className="flex items-start justify-between gap-3">
-                <Typography.Title level={3} style={{ margin: 0 }}>
+                <Typography.Title level={3} style={{ margin: 0 }} className="!break-words">
                   {test?.title || `周测 #${id}`}
                 </Typography.Title>
                 {test?.course && <Tag color="processing">{test.course}</Tag>}

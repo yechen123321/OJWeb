@@ -4,6 +4,7 @@ import { TrophyOutlined } from "@ant-design/icons";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { useNavigate } from "react-router-dom";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 interface WeeklyTestItem {
   id: number;
@@ -79,6 +80,8 @@ const durationLabel = (mins: number) =>
   `${Math.floor(mins / 60)} 小时 ${mins % 60} 分钟`;
 
 const WeeklyTests: React.FC = () => {
+  useDocumentTitle("周测竞赛");
+  
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const pageSize = 10;

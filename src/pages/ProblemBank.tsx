@@ -2,10 +2,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import FilterBar from "../components/problems/FilterBar";
-import { Table, Tag, Space, Button, Empty, Card, Typography } from "antd";
-import type { ColumnsType } from "antd/es/table";
-import { HeartOutlined, HeartFilled } from "@ant-design/icons";
+import { Tag, Button, Empty, Card, Typography, Pagination, Progress } from "antd";
+import { HeartOutlined, HeartFilled, CheckCircleOutlined, CloseCircleOutlined, RiseOutlined, UserOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 interface ProblemItem {
   id: number;
@@ -127,9 +127,11 @@ const mockProblems: ProblemItem[] = [
   },
 ];
 
-const pageSize = 8;
+const DEFAULT_PAGE_SIZE = 12;
 
 const ProblemBank: React.FC = () => {
+  useDocumentTitle("题库");
+  
   const [search, setSearch] = useState("");
   const [difficulty, setDifficulty] = useState<
     "全部" | ProblemItem["difficulty"]
@@ -142,6 +144,7 @@ const ProblemBank: React.FC = () => {
     "默认"
   );
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
   const [favorites, setFavorites] = useState<Record<number, boolean>>({});
   const [solved, setSolved] = useState<Record<number, boolean>>({});
@@ -195,9 +198,9 @@ const ProblemBank: React.FC = () => {
   }, [difficulty, search, selectedTags, status, sortBy, favorites, solved]);
 
   useEffect(() => {
-    // 改变筛选或排序时重置页码
+    // 改变筛选或排序或每页条数时重置页码
     setPage(1);
-  }, [difficulty, search, selectedTags, status, sortBy]);
+  }, [difficulty, search, selectedTags, status, sortBy, pageSize]);
 
   const toggleTag = (tag: string) => {
     setSelectedTags((prev) =>
@@ -220,119 +223,13 @@ const ProblemBank: React.FC = () => {
     return `${n}`;
   };
 
-  const columns: ColumnsType<ProblemItem> = [
-    {
-      title: "编号",
-      dataIndex: "id",
-      key: "id",
-      width: 90,
-      align: "center",
-      render: (id: number) => (
-        <Typography.Text type="secondary">#{id}</Typography.Text>
-      ),
-    },
-    {
-      title: "题目",
-      dataIndex: "title",
-      key: "title",
-      width: 420,
-      ellipsis: true,
-      render: (_: unknown, p: ProblemItem) => (
-        <div>
-          <Space size="small">
-            <Typography.Text
-              className="cursor-pointer"
-              style={{ fontSize: 16, color: "#111827", fontWeight: 500 }}
-              onClick={() => navigate(`/problems/${p.id}`, { state: p })}
-            >
-              {p.title}
-            </Typography.Text>
-            <Tag
-              color={
-                p.difficulty === "简单"
-                  ? "green"
-                  : p.difficulty === "中等"
-                  ? "orange"
-                  : "red"
-              }
-            >
-              {p.difficulty}
-            </Tag>
-          </Space>
-          <div style={{ marginTop: 6 }}>
-            <Space size={[4, 4]} wrap>
-              {p.tags.map((t) => (
-                <Tag key={t} color="blue">
-                  {t}
-                </Tag>
-              ))}
-            </Space>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: "通过率",
-      dataIndex: "acceptance",
-      key: "acceptance",
-      width: 120,
-      align: "center",
-      render: (val: number) => (
-        <Typography.Text>{val.toFixed(1)}%</Typography.Text>
-      ),
-    },
-    {
-      title: "提交数",
-      dataIndex: "submissions",
-      key: "submissions",
-      width: 120,
-      align: "center",
-      render: (n: number) => (
-        <Typography.Text strong>{formatSubmissions(n)}</Typography.Text>
-      ),
-    },
-    {
-      title: "状态",
-      key: "status",
-      width: 120,
-      align: "center",
-      render: (_: unknown, p: ProblemItem) =>
-        solved[p.id] ? (
-          <Tag color="green">已通过</Tag>
-        ) : (
-          <Tag color="red">未通过</Tag>
-        ),
-    },
-    {
-      title: "操作",
-      key: "actions",
-      width: 160,
-      align: "center",
-      render: (_: unknown, p: ProblemItem) => (
-        <Space size="small">
-          <Button
-            type={favorites[p.id] ? "primary" : "default"}
-            icon={
-              favorites[p.id] ? (
-                <HeartFilled style={{ color: "#f5222d" }} />
-              ) : (
-                <HeartOutlined />
-              )
-            }
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleFavorite(p.id);
-            }}
-            shape="round"
-            size="small"
-            className="hover:cursor-pointer"
-          >
-            {favorites[p.id] ? "已收藏" : "收藏"}
-          </Button>
-        </Space>
-      ),
-    },
-  ];
+
+  // 分页数据
+  const paginatedData = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    const end = start + pageSize;
+    return filtered.slice(start, end);
+  }, [filtered, page, pageSize]);
 
   return (
     <div className="min-h-screen bg-[#F9F9F9] flex flex-col">
@@ -342,7 +239,9 @@ const ProblemBank: React.FC = () => {
         <section className="bg-white py-10 border-b border-gray-200">
           <div className="max-w-7xl mx-auto px-6">
             <div className="flex items-center justify-between mb-6">
-              <h1 className="text-3xl !font-bold text-gray-900">题库</h1>
+              <div className="page-title-wrapper">
+                <Typography.Title level={3} style={{ margin: 0 }}>题库</Typography.Title>
+              </div>
             </div>
             <FilterBar
               search={search}
@@ -360,48 +259,160 @@ const ProblemBank: React.FC = () => {
           </div>
         </section>
 
-        {/* 列表区 */}
+        {/* 题目卡片网格区 */}
         <section className="py-8 bg-[#F9F9F9]">
           <div className="max-w-7xl mx-auto px-6">
-            <Card className="rounded-xl">
-              <Table<ProblemItem>
-                columns={columns}
-                dataSource={filtered}
-                rowKey="id"
-                tableLayout="fixed"
-                scroll={{ x: "max-content" }}
-                onRow={(record) => ({
-                  className: "hover:cursor-pointer",
-                  onClick: () =>
-                    navigate(`/problems/${record.id}`, { state: record }),
-                })}
-                pagination={{
-                  current: page,
-                  total: filtered.length,
-                  pageSize,
-                  onChange: (p) => setPage(p),
-                }}
-                locale={{
-                  emptyText: (
-                    <Empty description="暂无符合条件的题目">
-                      <Button
-                        type="primary"
-                        onClick={() => {
-                          setSearch("");
-                          setSortBy("默认");
-                          setDifficulty("全部");
-                          setSelectedTags([]);
-                          setStatus("全部");
-                        }}
+            {paginatedData.length > 0 ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                  {paginatedData.map((problem) => {
+                    const isSolved = solved[problem.id];
+                    const isFavorited = favorites[problem.id];
+                    
+                    return (
+                      <Card
+                        key={problem.id}
+                        hoverable
+                        onClick={() => navigate(`/problems/${problem.id}`, { state: problem })}
+                        className="rounded-xl border border-gray-200 hover:border-blue-400 hover:shadow-lg transition-all duration-300 cursor-pointer group h-full flex flex-col problem-card"
+                        bodyStyle={{ padding: 20, display: 'flex', flexDirection: 'column', flex: 1 }}
                       >
-                        清除筛选
-                      </Button>
-                    </Empty>
-                  ),
-                }}
-              />
-            </Card>
-            {/* 使用 Table 自带分页，移除自定义分页 */}
+                        {/* 顶部：编号和状态 */}
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-2">
+                            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 text-gray-700 font-semibold text-sm shadow-sm">
+                              #{problem.id}
+                            </div>
+                            {isSolved && (
+                              <CheckCircleOutlined style={{ color: '#52c41a', fontSize: '18px' }} />
+                            )}
+                          </div>
+                          <Button
+                            type="text"
+                            size="small"
+                            icon={isFavorited ? <HeartFilled style={{ color: '#f5222d' }} /> : <HeartOutlined />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleFavorite(problem.id);
+                            }}
+                            className="flex-shrink-0 hover:bg-red-50 transition-colors"
+                          />
+                        </div>
+
+                        {/* 标题和难度 */}
+                        <div className="flex-1 mb-3">
+                          <h3 className="text-[16px] font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors leading-6">
+                            {problem.title}
+                          </h3>
+                          <Tag
+                            color={problem.difficulty === "简单" ? "success" : problem.difficulty === "中等" ? "warning" : "error"}
+                            className="m-0 px-2.5 py-1 text-xs font-semibold rounded-full border-0"
+                          >
+                            {problem.difficulty}
+                          </Tag>
+                        </div>
+
+                        {/* 标签 */}
+                        {problem.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 mb-4">
+                            {problem.tags.slice(0, 3).map((tag) => (
+                              <Tag
+                                key={tag}
+                                className="m-0 px-2 py-0.5 text-xs bg-blue-50 text-blue-600 border-blue-200 border-0 rounded-full"
+                              >
+                                {tag}
+                              </Tag>
+                            ))}
+                            {problem.tags.length > 3 && (
+                              <Tag className="m-0 px-2 py-0.5 text-xs bg-gray-100 text-gray-600 border-0 rounded-full">
+                                +{problem.tags.length - 3}
+                              </Tag>
+                            )}
+                          </div>
+                        )}
+
+                        {/* 底部统计信息 */}
+                        <div className="flex items-center justify-between pt-3 border-t border-gray-100 mt-auto">
+                          <div className="flex items-center gap-4 flex-1 min-w-0">
+                            {/* 通过率 */}
+                            <div className="flex items-center gap-1.5 text-xs text-gray-600 min-w-0">
+                              <RiseOutlined style={{ fontSize: '14px', color: '#52c41a' }} className="flex-shrink-0" />
+                              <span className="font-medium text-gray-700">{problem.acceptance.toFixed(1)}%</span>
+                            </div>
+                            {/* 提交数 */}
+                            <div className="flex items-center gap-1.5 text-xs text-gray-600 min-w-0">
+                              <UserOutlined style={{ fontSize: '14px', color: '#1890ff' }} className="flex-shrink-0" />
+                              <span className="font-medium text-gray-700">{formatSubmissions(problem.submissions)}</span>
+                            </div>
+                          </div>
+                          {/* 状态标签 */}
+                          <div className="flex-shrink-0">
+                            {isSolved ? (
+                              <Tag color="success" icon={<CheckCircleOutlined />} className="m-0">
+                                已通过
+                              </Tag>
+                            ) : (
+                              <Tag color="default" icon={<CloseCircleOutlined />} className="m-0">
+                                未通过
+                              </Tag>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* 通过率进度条 */}
+                        <div className="mt-3 -mx-1">
+                          <Progress 
+                            percent={problem.acceptance} 
+                            size="small" 
+                            strokeColor={problem.acceptance >= 50 ? '#52c41a' : problem.acceptance >= 30 ? '#faad14' : '#ff4d4f'}
+                            showInfo={false}
+                            className="[&_.ant-progress-bg]:!h-1.5 [&_.ant-progress-outer]:!m-0"
+                          />
+                        </div>
+                      </Card>
+                    );
+                  })}
+                </div>
+
+                {/* 分页 */}
+                <div className="flex justify-center pt-4">
+                  <Pagination
+                    current={page}
+                    pageSize={pageSize}
+                    total={filtered.length}
+                    showSizeChanger
+                    showQuickJumper
+                    showTotal={(total, range) => `第 ${range[0]}-${range[1]} 题，共 ${total} 题`}
+                    pageSizeOptions={["12", "18", "24", "36"]}
+                    onChange={(p, ps) => {
+                      setPage(p);
+                      setPageSize(ps);
+                    }}
+                    className="custom-pagination"
+                  />
+                </div>
+              </>
+            ) : (
+              <Card className="rounded-xl">
+                <Empty 
+                  description="暂无符合条件的题目"
+                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                >
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      setSearch("");
+                      setSortBy("默认");
+                      setDifficulty("全部");
+                      setSelectedTags([]);
+                      setStatus("全部");
+                    }}
+                  >
+                    清除筛选
+                  </Button>
+                </Empty>
+              </Card>
+            )}
           </div>
         </section>
         <Footer />

@@ -2,8 +2,11 @@ import React from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { Hero, Metrics, HotList, WhyChoose, FeatureCarousel, QuickActions } from "../components/homepage";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 const Home: React.FC = () => {
+  useDocumentTitle("首页");
+  
   return (
     <div className="min-h-screen bg-[#F9F9F9] flex flex-col">
       <Header />

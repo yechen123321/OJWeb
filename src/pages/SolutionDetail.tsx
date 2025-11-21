@@ -8,6 +8,7 @@ import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github.css";
 import { UserOutlined, ArrowLeftOutlined, LikeOutlined, DislikeOutlined } from "@ant-design/icons";
 import MarkdownEditor from "../components/MarkdownEditor";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 interface SolutionItem {
   id: number;
@@ -42,6 +43,9 @@ const SolutionDetail: React.FC = () => {
     return stateSolution?.solution;
   }, [location.state]);
 
+  // 动态设置页面标题
+  useDocumentTitle(solution ? `${solution.title} - 题解详情` : "题解详情");
+
   // 评论数据
   const [comments, setComments] = useState<CommentItem[]>([
     {
@@ -62,15 +66,26 @@ const SolutionDetail: React.FC = () => {
           votes: 2,
           parentId: 1,
         },
+        {
+          id: 4,
+          author: "Charlie",
+          createdAt: "2025-01-15 12:00",
+          content: "回复 @Bob: 确实，这个解法很优雅。",
+          avatar: "https://i.pravatar.cc/80?img=32",
+          votes: 1,
+          parentId: 1,
+          repliedToUsername: "Bob",
+        },
       ],
     },
     {
       id: 2,
-      author: "Charlie",
-      createdAt: "2025-01-15 12:00",
+      author: "David",
+      createdAt: "2025-01-15 12:30",
       content: "时间复杂度分析很到位。",
       votes: 3,
       parentId: null,
+      children: [],
     },
   ]);
 
@@ -84,8 +99,16 @@ const SolutionDetail: React.FC = () => {
       message.warning("请输入评论内容");
       return;
     }
+    const allIds: number[] = [];
+    const walk = (arr: CommentItem[]) =>
+      arr.forEach((r) => {
+        allIds.push(r.id);
+        if (r.children) walk(r.children);
+      });
+    walk(comments);
+
     const newComment: CommentItem = {
-      id: Math.max(0, ...comments.map((c) => c.id)) + 1,
+      id: Math.max(0, ...allIds) + 1,
       author: "你",
       createdAt: new Date().toLocaleString("zh-CN", {
         year: "numeric",
@@ -161,7 +184,9 @@ const SolutionDetail: React.FC = () => {
 
     setComments((prev) =>
       prev.map((r) =>
-        r.id === topId ? { ...r, children: r.children ? [...r.children, newChild] : [newChild] } : r
+        r.id === topId
+          ? { ...r, children: r.children ? [...r.children, newChild] : [newChild] }
+          : r
       )
     );
     setInlineReply((prev) => {
@@ -222,9 +247,11 @@ const SolutionDetail: React.FC = () => {
                 size={48}
               />
               <div className="flex-1">
-                <Typography.Title level={3} style={{ margin: 0, marginBottom: 8 }}>
-                  {solution.title}
-                </Typography.Title>
+                <div className="page-title-wrapper mb-3">
+                  <Typography.Title level={3} style={{ margin: 0 }} className="!break-words">
+                    {solution.title}
+                  </Typography.Title>
+                </div>
                 <div className="flex items-center gap-3 flex-wrap">
                   <span className="text-sm text-gray-600">
                     作者：{solution.author}
@@ -242,7 +269,7 @@ const SolutionDetail: React.FC = () => {
             </div>
 
             {/* 题解内容 */}
-            <div className="prose prose-sm max-w-none">
+            <div className="prose prose-sm max-w-none select-text">
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeHighlight]}
@@ -301,7 +328,9 @@ const SolutionDetail: React.FC = () => {
                         onClick={() =>
                           setComments((prev) =>
                             prev.map((r) =>
-                              r.id === item.id ? { ...r, votes: Math.max(0, (r.votes ?? 0) - 1) } : r
+                              r.id === item.id
+                                ? { ...r, votes: Math.max(0, (r.votes ?? 0) - 1) }
+                                : r
                             )
                           )
                         }
@@ -310,7 +339,12 @@ const SolutionDetail: React.FC = () => {
                       </Button>
                       <Button
                         size="small"
-                        onClick={() => setInlineReply((prev) => ({ ...prev, [item.id]: prev[item.id] ?? "" }))}
+                        onClick={() =>
+                          setInlineReply((prev) => ({
+                            ...prev,
+                            [item.id]: prev[item.id] ?? "",
+                          }))
+                        }
                       >
                         回复
                       </Button>
@@ -319,12 +353,18 @@ const SolutionDetail: React.FC = () => {
                       <div className="mt-3">
                         <Input.TextArea
                           value={inlineReply[item.id]}
-                          onChange={(e) => setInlineReply((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                          onChange={(e) =>
+                            setInlineReply((prev) => ({ ...prev, [item.id]: e.target.value }))
+                          }
                           rows={3}
                           placeholder="回复该评论…"
                         />
                         <div className="mt-2 flex items-center gap-2">
-                          <Button type="primary" size="small" onClick={() => submitChildReply(item.id)}>
+                          <Button
+                            type="primary"
+                            size="small"
+                            onClick={() => submitChildReply(item.id)}
+                          >
                             发布
                           </Button>
                           <Button
@@ -343,7 +383,7 @@ const SolutionDetail: React.FC = () => {
                     )}
                   </Card>
 
-                  {/* 子评论 */}
+                  {/* 子评论（第二层） */}
                   {item.children && item.children.length > 0 && (
                     <div className="mt-2 pl-5 border-l-2 border-gray-200 space-y-2">
                       {item.children.map((child) => (
@@ -359,7 +399,9 @@ const SolutionDetail: React.FC = () => {
                           </div>
                           <div className="mt-2 prose prose-sm max-w-none select-text">
                             {child.repliedToUsername && (
-                              <p className="text-gray-600 text-xs mb-1">回复 @{child.repliedToUsername}</p>
+                              <p className="text-gray-600 text-xs mb-1">
+                                回复 @{child.repliedToUsername}
+                              </p>
                             )}
                             <ReactMarkdown
                               remarkPlugins={[remarkGfm]}
@@ -379,7 +421,9 @@ const SolutionDetail: React.FC = () => {
                                       return {
                                         ...r,
                                         children: r.children.map((c) =>
-                                          c.id === child.id ? { ...c, votes: (c.votes ?? 0) + 1 } : c
+                                          c.id === child.id
+                                            ? { ...c, votes: (c.votes ?? 0) + 1 }
+                                            : c
                                         ),
                                       };
                                     }
@@ -400,7 +444,9 @@ const SolutionDetail: React.FC = () => {
                                       return {
                                         ...r,
                                         children: r.children.map((c) =>
-                                          c.id === child.id ? { ...c, votes: Math.max(0, (c.votes ?? 0) - 1) } : c
+                                          c.id === child.id
+                                            ? { ...c, votes: Math.max(0, (c.votes ?? 0) - 1) }
+                                            : c
                                         ),
                                       };
                                     }
@@ -413,7 +459,12 @@ const SolutionDetail: React.FC = () => {
                             </Button>
                             <Button
                               size="small"
-                              onClick={() => setInlineReply((prev) => ({ ...prev, [child.id]: prev[child.id] ?? "" }))}
+                              onClick={() =>
+                                setInlineReply((prev) => ({
+                                  ...prev,
+                                  [child.id]: prev[child.id] ?? "",
+                                }))
+                              }
                             >
                               回复
                             </Button>
@@ -423,13 +474,20 @@ const SolutionDetail: React.FC = () => {
                               <Input.TextArea
                                 value={inlineReply[child.id]}
                                 onChange={(e) =>
-                                  setInlineReply((prev) => ({ ...prev, [child.id]: e.target.value }))
+                                  setInlineReply((prev) => ({
+                                  ...prev,
+                                  [child.id]: e.target.value,
+                                }))
                                 }
                                 rows={3}
                                 placeholder={`回复 ${child.author}…`}
                               />
                               <div className="mt-2 flex items-center gap-2">
-                                <Button type="primary" size="small" onClick={() => submitChildReply(child.id)}>
+                                <Button
+                                  type="primary"
+                                  size="small"
+                                  onClick={() => submitChildReply(child.id)}
+                                >
                                   发布
                                 </Button>
                                 <Button

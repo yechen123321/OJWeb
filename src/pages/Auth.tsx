@@ -14,6 +14,7 @@ import {
 } from "antd";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 type Mode = "登录" | "注册";
 
@@ -23,6 +24,9 @@ const Auth: React.FC = () => {
   const locState = location.state as { mode?: Mode } | null;
   const [mode, setMode] = useState<Mode>(locState?.mode ?? "登录");
   const [loading, setLoading] = useState(false);
+
+  // 动态设置页面标题
+  useDocumentTitle(mode === "登录" ? "登录" : "注册");
 
   const onLogin = async () => {
     setLoading(true);
@@ -53,7 +57,7 @@ const Auth: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
                 >
-                  <Typography.Title level={3} style={{ marginTop: 0 }}>
+                  <Typography.Title level={3} style={{ margin: 0 }}>
                     欢迎来到 CodeJudge
                   </Typography.Title>
                   <Typography.Text className="block text-gray-600">

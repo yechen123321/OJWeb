@@ -9,6 +9,7 @@ import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github.css";
 import MarkdownEditor from "../components/MarkdownEditor";
 import { LikeOutlined, DislikeOutlined, ArrowUpOutlined } from "@ant-design/icons";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 interface ThreadItem {
   id: number;
@@ -51,6 +52,9 @@ const DiscussionThread: React.FC = () => {
   const thread = useMemo(() => {
     return stateThread ?? fallbackThread;
   }, [stateThread]);
+
+  // 动态设置页面标题
+  useDocumentTitle(thread.title);
 
   const [content] = useState<string>(() => {
     const st = location.state as { contentText?: string } | null;
@@ -210,13 +214,15 @@ const DiscussionThread: React.FC = () => {
         <section className="py-6 bg-[#F9F9F9]">
           <div className="max-w-7xl mx-auto px-6">
             {/* 顶部标题与返回：固定区 */}
-            <div className="mb-4 flex items-center justify-between">
-              <Typography.Title level={3} style={{ margin: 0 }}>
-                {thread.title}
-              </Typography.Title>
+            <div className="mb-6 flex items-center justify-between">
+              <div className="page-title-wrapper flex-1 min-w-0 mr-4">
+                <Typography.Title level={3} style={{ margin: 0 }} className="!break-words">
+                  {thread.title}
+                </Typography.Title>
+              </div>
               <button
                 onClick={() => navigate('/discussions')}
-                className="px-3 py-1.5 border border-gray-300 rounded hover:bg-gray-50 hover:cursor-pointer"
+                className="px-3 py-1.5 border border-gray-300 rounded hover:bg-gray-50 hover:cursor-pointer transition-colors flex-shrink-0"
               >
                 返回
               </button>
